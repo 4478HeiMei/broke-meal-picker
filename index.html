@@ -6,785 +6,621 @@
   <title>穷鬼单餐预算抽象抽奖机</title>
   <style>
     :root {
-      --bg: #fdfaf2;
-      --card: #ffffff;
+      --bg: #FFFDF7;
+      --card: #FFFFFF;
       --ink: #222222;
       --muted: #666666;
-      --accent: #ffcc00;
-      --accent-dark: #e6b800;
-      --danger: #e74c3c;
-      --ok: #2ecc71;
-      --blue: #3498db;
-      --border: #222222;
+      --yellow: #FFE066;
+      --yellow-soft: #FFF8D6;
+      --border: 2.5px solid #222222;
+      --radius: 16px;
+      --shadow: 4px 4px 0px #222222;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      margin: 0;
+      padding: 16px 14px 40px;
       background: var(--bg);
       color: var(--ink);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 14px 12px 32px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
     }
-
-    .app {
-      width: 100%;
-      max-width: 440px;
-    }
-
-    /* 顶部标题 */
-    .header {
-      text-align: center;
-      margin-bottom: 12px;
-    }
-    .header h1 {
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: 0.5px;
-      display: inline-block;
-      background: var(--accent);
-      padding: 4px 12px;
-      border: 2.5px solid var(--border);
-      box-shadow: 3px 3px 0 var(--border);
-      transform: rotate(-1deg);
-    }
-    .header p {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-
-    /* 筛选面板 */
-    .panel {
-      background: var(--card);
-      border: 2.5px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      box-shadow: 4px 4px 0 var(--border);
-      margin-bottom: 14px;
-    }
-
-    .filter-row {
+    header {
+      background: var(--yellow);
+      border: var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
       display: flex;
       align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
     }
-    .filter-row:last-of-type { margin-bottom: 10px; }
-
-    .filter-label {
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.25;
+      letter-spacing: 0.5px;
+    }
+    header .sub {
       font-size: 12px;
-      font-weight: 800;
-      min-width: 42px;
-      color: var(--ink);
+      color: #444;
+      margin-top: 3px;
     }
-
-    .chip {
+    .sound-btn {
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 10px;
       font-size: 12px;
       font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 2px solid var(--border);
-      background: #fff;
       cursor: pointer;
-      transition: transform 0.1s, background 0.15s;
-      user-select: none;
+      white-space: nowrap;
+      box-shadow: 2px 2px 0 #222;
     }
-    .chip:active { transform: scale(0.95); }
+    .sound-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #222; }
+
+    .panel {
+      background: var(--card);
+      border: var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .filter-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chips:last-child { margin-bottom: 0; }
+    .chip {
+      border: 2px solid var(--ink);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
     .chip.active {
-      background: var(--accent);
+      background: var(--yellow);
+      box-shadow: 2px 2px 0 var(--ink);
     }
 
-    /* 抽奖按钮 */
     .actions {
       display: flex;
       gap: 8px;
+      margin-bottom: 14px;
     }
-    .btn-draw {
+    .draw-btn {
       flex: 1;
-      background: var(--accent);
+      background: var(--yellow);
       color: var(--ink);
-      border: 2.5px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 16px;
-      font-weight: 900;
+      border: var(--border);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      font-size: 17px;
+      font-weight: 800;
+      box-shadow: var(--shadow);
       cursor: pointer;
-      box-shadow: 3px 3px 0 var(--border);
-      transition: transform 0.08s, box-shadow 0.08s;
     }
-    .btn-draw:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 var(--border);
-    }
-    .btn-draw:disabled {
-      opacity: 0.7;
-      cursor: wait;
-    }
-    .btn-reset {
+    .draw-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+    .reset-btn {
       background: #fff;
-      border: 2.5px solid var(--border);
-      border-radius: 12px;
+      color: var(--ink);
+      border: var(--border);
+      border-radius: var(--radius);
       padding: 0 12px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
+      box-shadow: var(--shadow);
       cursor: pointer;
-      box-shadow: 3px 3px 0 var(--border);
-    }
-    .btn-reset:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 var(--border);
     }
 
-    /* 状态提示条 */
-    .status-bar {
+    .empty-card {
+      background: var(--card);
+      border: 2.5px dashed #ADB5BD;
+      border-radius: 20px;
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .empty-icon {
+      font-size: 42px;
+      margin-bottom: 10px;
+    }
+    .empty-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 0 0 6px;
+    }
+    .empty-desc {
+      font-size: 12px;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--card);
+      border: var(--border);
+      border-radius: 20px;
+      padding: 16px 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-top {
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 10px;
-      padding: 0 4px;
-    }
-
-    /* 结果卡片 */
-    .result-card {
-      background: var(--card);
-      border: 2.5px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 5px 5px 0 var(--border);
-      display: none;
-    }
-    .result-card.show {
-      display: block;
-      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    /* 轻量 CSS 动画：呼吸 / 盖章 / 摇晃 */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-    @keyframes stampBounce {
-      0% { transform: scale(1.6) rotate(-14deg); opacity: 0; }
-      70% { transform: scale(0.95) rotate(-6deg); opacity: 1; }
-      100% { transform: scale(1) rotate(-8deg); opacity: 1; }
-    }
-    @keyframes shakeHint {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-3px); }
-      75% { transform: translateX(3px); }
-    }
-    @keyframes pulseBorder {
-      0%, 100% { border-color: var(--border); }
-      50% { border-color: var(--danger); }
-    }
-
-    /* 1. 顶部栏：菜名 + 标签 */
-    .card-top {
-      padding: 14px 14px 10px;
-      border-bottom: 2px dashed #e2dfd5;
-      background: #fffdf7;
-      position: relative;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
     }
     .dish-title {
-      font-size: 20px;
-      font-weight: 900;
-      line-height: 1.3;
-      margin-bottom: 8px;
-      padding-right: 54px;
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
     }
     .stamp {
-      position: absolute;
-      right: 12px;
-      top: 12px;
-      font-size: 10px;
-      font-weight: 900;
-      padding: 3px 6px;
-      border: 2px solid var(--danger);
-      color: var(--danger);
+      border: 2px solid #D9480F;
+      color: #D9480F;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
       border-radius: 6px;
-      animation: stampBounce 0.4s ease forwards;
-      background: rgba(255,255,255,0.9);
+      transform: rotate(-6deg);
+      white-space: nowrap;
     }
     .tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 6px;
+      margin-bottom: 12px;
     }
     .tag {
+      border: 1.8px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 8px;
       font-size: 11px;
       font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 6px;
-      border: 1.5px solid var(--border);
-      background: #f5f5f5;
+      background: #FFF9DB;
     }
-    .tag.budget { background: #fff3b0; }
-    .tag.tool { background: #e3f2fd; }
-    .tag.flavor { background: #ffebee; }
-    .tag.style-chaos { background: #e8f5e9; }
-    .tag.style-michelin { background: #f3e5f5; }
-    .tag.style-normal { background: #f0f0f0; }
+    .tag.white { background: #fff; }
 
-    /* 2. 中部主图区（对齐图2：3:4竖版干净手绘流程图骨架） */
-    .visual-box {
-      padding: 14px;
-      background: #faf9f5;
-      border-bottom: 2px dashed #e2dfd5;
+    .flow-box {
+      border: 2px solid #E9ECEF;
+      border-radius: 14px;
+      padding: 12px 10px;
+      margin-bottom: 12px;
+      background: #FFFEFC;
     }
-    .dish-img-wrap {
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      border-radius: 12px;
-      border: 2px solid #d8d4c8;
-      background: #ffffff;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 14px 12px;
-    }
-    .dish-img-wrap img.real-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    /* 图2同款占位骨架：上排圆圈图标 + 中间箭头步骤 + 底部成品 */
-    .p-title-mini {
+    .flow-title {
       text-align: center;
       font-size: 13px;
-      font-weight: 800;
-      color: var(--ink);
-      margin-bottom: 8px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: #333;
     }
-    .p-circles {
+    .ingredients {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      padding-bottom: 10px;
-      border-bottom: 1.5px dotted #ccc;
+      margin-bottom: 12px;
     }
-    .p-circle-item {
+    .ing-item {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 3px;
     }
-    .p-circle {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: #f4f2ea;
-      border: 1.8px solid var(--border);
+    .ing-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      border: 2.5px solid var(--ink);
+      background: #ECFDF5;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
-      animation: floatSlow 3.2s ease-in-out infinite;
+      font-size: 24px;
+      margin-bottom: 4px;
     }
-    .p-circle-item span {
+    .ing-item:nth-child(4n+2) .ing-icon { background: #FFFBEB; }
+    .ing-item:nth-child(4n+3) .ing-icon { background: #FFF1F2; }
+    .ing-item:nth-child(4n+4) .ing-icon { background: #EFF6FF; }
+    .ing-name {
       font-size: 11px;
       font-weight: 700;
-      color: #333;
       line-height: 1.2;
     }
 
-    .p-steps {
+    .steps {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin: 10px 0;
     }
-    .p-step {
-      background: #fdfcf8;
-      border: 1.5px solid #d0ccc0;
+    .step {
+      border: 1.8px solid #CED4DA;
       border-radius: 10px;
-      padding: 8px 6px;
-      text-align: center;
-      font-size: 11px;
-      font-weight: 700;
-      color: #333;
-      position: relative;
-    }
-    .p-step .s-num {
-      display: inline-block;
-      background: var(--accent);
-      border: 1.5px solid var(--border);
-      border-radius: 50%;
-      width: 18px;
-      height: 18px;
-      line-height: 15px;
-      font-size: 10px;
-      font-weight: 900;
-      margin-right: 3px;
-    }
-
-    .p-finish {
-      background: #fff9e6;
-      border: 2px dashed var(--border);
-      border-radius: 12px;
-      padding: 12px 10px;
-      text-align: center;
-      margin-top: auto;
-    }
-    .p-finish .big-emoji {
-      font-size: 38px;
-      display: block;
-      margin-bottom: 4px;
-      animation: floatSlow 2.6s ease-in-out infinite;
-    }
-    .p-finish .quip {
+      padding: 8px 9px;
       font-size: 12px;
-      font-weight: 700;
-      color: #444;
-      line-height: 1.4;
-    }
-    .p-finish .img-hint {
-      font-size: 10px;
-      color: #999;
-      margin-top: 6px;
-    }
-
-    /* 3. 底部提示区（简洁文字 + CSS 轻量动效） */
-    .card-tips {
-      padding: 12px 14px 14px;
+      font-weight: 600;
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
       background: #fff;
     }
-    .tip-box {
-      border: 2px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12px;
-      line-height: 1.45;
-    }
-    .tip-box.seasoning {
-      background: #fffbe6;
-      animation: shakeHint 0.45s ease;
-    }
-    .tip-box.nutrition {
-      background: #eef9f2;
-      animation: pulseBorder 2.4s ease-in-out infinite;
-    }
-    .tip-title {
-      font-weight: 900;
-      margin-right: 4px;
+    .step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--yellow);
+      border: 1.8px solid var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
     }
 
-    /* 空状态 */
-    .empty-state {
-      text-align: center;
-      padding: 36px 20px;
-      background: #fff;
-      border: 2.5px dashed #ccc;
+    .result-box {
+      background: var(--yellow-soft);
+      border: 2.5px dashed var(--ink);
       border-radius: 16px;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.6;
+      padding: 16px 12px;
+      text-align: center;
     }
-    .empty-state .e-icon {
-      font-size: 40px;
-      margin-bottom: 8px;
+    .result-img {
+      width: 100%;
+      max-width: 340px;
+      border-radius: 12px;
+      border: 2px solid var(--ink);
       display: block;
+      margin: 0 auto 8px;
     }
-
+    .result-emoji {
+      font-size: 46px;
+      margin-bottom: 6px;
+    }
+    .result-quote {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+    .result-tip {
+      font-size: 11px;
+      color: #868E96;
+      margin: 0;
+    }
+    .patch {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #F8F9FA;
+      border: 1.5px dashed #ADB5BD;
+      font-size: 12px;
+      color: #495057;
+    }
     .footer-note {
       text-align: center;
-      font-size: 10px;
-      color: #999;
-      margin-top: 14px;
-      line-height: 1.5;
+      font-size: 11px;
+      color: #868E96;
+      margin-top: 12px;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="header">
+  <header>
+    <div>
       <h1>穷鬼单餐预算抽象抽奖机</h1>
-      <p>单机零服务器 · 已抽菜谱下次权重减半 · 素菜连抽保底提蛋白</p>
+      <div class="sub">工作没了，但饭还得吃。今天吃啥交给命运。</div>
     </div>
+    <button id="soundToggle" class="sound-btn" type="button">🔊 音效开</button>
+  </header>
 
-    <!-- 筛选区 -->
-    <div class="panel">
-      <div class="filter-row" data-group="budget">
-        <span class="filter-label">预算</span>
-        <button class="chip active" data-val="all">全部</button>
-        <button class="chip" data-val="5">5元内</button>
-        <button class="chip" data-val="10">10元内</button>
-        <button class="chip" data-val="20">15-20元</button>
-      </div>
-      <div class="filter-row" data-group="tool">
-        <span class="filter-label">厨具</span>
-        <button class="chip active" data-val="all">全部</button>
-        <button class="chip" data-val="电">小电锅/免火</button>
-        <button class="chip" data-val="火">燃气灶</button>
-      </div>
-      <div class="filter-row" data-group="flavor">
-        <span class="filter-label">口味</span>
-        <button class="chip active" data-val="all">全部</button>
-        <button class="chip" data-val="清淡">🌿 清淡</button>
-        <button class="chip" data-val="重口">🌶️ 重口味</button>
-      </div>
-      <div class="actions">
-        <button class="btn-draw" id="drawBtn">🎲 抽一顿今天吃啥</button>
-        <button class="btn-reset" id="resetBtn" title="清空已抽记录，恢复初始概率">重置手气</button>
-      </div>
+  <section class="panel">
+    <span class="filter-label">单餐预算</span>
+    <div class="chips" id="budgetChips">
+      <button class="chip active" data-val="all">全部预算</button>
+      <button class="chip" data-val="5元内">5元内</button>
+      <button class="chip" data-val="10元档">10元档</button>
+      <button class="chip" data-val="15-20元">15-20元</button>
     </div>
-
-    <div class="status-bar">
-      <span id="poolInfo">当前题库：50 道菜</span>
-      <span id="historyInfo">已抽过：0 道（下次权重×0.5）</span>
+    <span class="filter-label">手边厨具</span>
+    <div class="chips" id="cookerChips">
+      <button class="chip active" data-val="all">全部厨具</button>
+      <button class="chip" data-val="燃气灶">燃气灶</button>
+      <button class="chip" data-val="电饭煲">电饭煲</button>
+      <button class="chip" data-val="微波炉">微波炉</button>
+      <button class="chip" data-val="免开火">免开火</button>
     </div>
+  </section>
 
-    <!-- 空状态 -->
-    <div class="empty-state" id="emptyState">
-      <span class="e-icon">🎰</span>
-      选好预算、厨具和口味<br />点击上方按钮，让命运决定你今晚吃啥
-    </div>
-
-    <!-- 结果卡片 -->
-    <div class="result-card" id="resultCard">
-      <div class="card-top">
-        <div class="stamp" id="cardStamp">正常救命</div>
-        <div class="dish-title" id="cardTitle">菜名</div>
-        <div class="tags" id="cardTags"></div>
-      </div>
-
-      <!-- 中部主图区（图2极简流程图排版，后期放图自动替换） -->
-      <div class="visual-box">
-        <div class="dish-img-wrap" id="imgWrap"></div>
-      </div>
-
-      <!-- 底部简洁提示区 -->
-      <div class="card-tips">
-        <div class="tip-box seasoning" id="seasoningTip"></div>
-        <div class="tip-box nutrition" id="nutritionTip"></div>
-      </div>
-    </div>
-
-    <div class="footer-note">
-      提示：菜谱结构参考开源社区灵感，默认家里常备油盐酱醋。<br />
-      后期将做好的竖版图（3:4）放入 <b>images/dish_01.jpg ~ dish_50.jpg</b> 即可自动替换占位框。
-    </div>
+  <div class="actions">
+    <button id="drawBtn" class="draw-btn" type="button">🎲 抽一顿今天吃啥</button>
+    <button id="resetBtn" class="reset-btn" type="button">重置手气</button>
   </div>
 
+  <main id="resultArea">
+    <div class="empty-card">
+      <div class="empty-icon">🍽️</div>
+      <p class="empty-title">还没开始抽呢</p>
+      <p class="empty-desc">先选好「单餐预算」和「手边厨具」，<br>点击上方黄色按钮，把今天吃啥交给命运。</p>
+    </div>
+  </main>
+  <div class="footer-note" id="historyInfo"></div>
+
   <script>
-    // 1. 抽象随机调料救命文案库
-    const SEASONING_QUIPS = [
-      "没有？建议端着空碗去敲对门邻居家门，笑得越礼貌借到的越多。",
-      "没有？实在不行深呼吸两口空气，主打一个纯净原生态。",
-      "没有？下楼路过煎饼摊或沙县小吃，礼貌问问能不能顺一小包咸菜/辣椒包（别真薅秃了）。",
-      "没有？翻一下上次点外卖剩的抽屉角落，肯定藏着几包过期的酱油或胡椒粉。",
-      "没有？用清水煮完直接吃，告诉自己这叫“顶级食材往往只需要最朴素的烹饪方式”。",
-      "没有？别慌，少吃一口盐，今天肾脏感谢你八辈祖宗。",
-      "没有？拿出 1 块钱买包辣条，把红油挤进锅里，尊贵麻辣底料 get。"
-    ];
-
-    // 2. 低预算营养补丁库（按营养缺口匹配）
-    const NUTRITION_PATCHES = {
-      protein: [
-        "今日蛋白告警！快去煮/煎 1 个鸡蛋（约 0.8–1 元），性价比永远的神。",
-        "蛋白告急！顺路切 1 块钱老豆腐丢进去一起煮，植物蛋白瞬间拉满。",
-        "明天早上记得买杯 1.5 元无糖豆浆，把今天欠下的蛋白质补回来。",
-        "抓一把水煮毛豆或者黄豆配着吃，边吃边叹气也算补充氨基酸了。",
-        "冷冻室如果有囤的打折鸡胸肉，撕两丝丢进去，瞬间变成增肌餐。"
-      ],
-      vitc: [
-        "维生素告急！去买半根黄瓜洗洗直接生啃，嘎嘣脆还能刮油。",
-        "餐后吃 1 个小番茄或 1 个 1 块钱小橘子，酸甜解腻又防上火。",
-        "哪怕再穷，汤里也甩两片洗干净的生菜叶，假装自己很讲究。",
-        "秋冬季节白萝卜便宜到哭，切片煮汤里，顺气又补维 C。",
-        "顺便补点维生素 D！吃完饭下楼晒 10 分钟太阳，免费合成不用花钱。"
-      ],
-      fat: [
-        "坚果预算为 0？路过街边炒货摊/超市散装区，微笑试吃两颗瓜子仁，情绪价值与优质脂肪双丰收。",
-        "撒一小撮熟白芝麻（家里有的话），香到迷糊还补一点健康油脂。",
-        "抓 5–8 颗水煮或原味花生米嚼着吃，比买网红坚果省钱 99%。",
-        "出锅前滴 2 滴香油，用 5 分钱的成本换取 5 块钱的香气。",
-        "别想牛油果了，老老实实吃半个煎蛋黄，里面的脂肪也很优秀。"
-      ],
-      sodium: [
-        "钠含量预警！吃完接下来两小时记得多喝 500ml 温开水，帮身体排排盐。",
-        "灵魂拷问：汤喝三口过过瘾就行，全干掉明天早上脸肿得像发面馒头。",
-        "如果今天顿顿白米饭/面条，下一顿试试 2 块钱一根的蒸玉米或烤红薯。",
-        "碳水爆炸预警！吃完先靠墙站 10 分钟再刷手机，防止饭晕直接昏睡到晚上。",
-        "重口味爽完，下一顿抽奖建议勾选【清淡】，给肠胃放个半天假。"
-      ]
+    const ICON_DICT = {
+      '绿豆芽':'🌱','豆芽':'🌱','黄豆芽':'🌱','蒜末':'🧄','蒜':'🧄','蒜瓣':'🧄','干辣椒':'🌶️','辣椒':'🌶️','小米辣':'🌶️','辣椒油':'🌶️',
+      '醋':'🍶','陈醋':'🍶','生抽':'🍾','酱油':'🍾','蚝油':'🍾','香油':'🍾','老干妈':'🌶️','腐乳':'🧀','榨菜':'🥬','皮蛋':'🥚',
+      '鸡蛋':'🥚','蛋':'🥚','番茄':'🍅','西红柿':'🍅','土豆':'🥔','洋葱':'🧅','黄瓜':'🥒','青菜':'🥬','白菜':'🥬','卷心菜':'🥬',
+      '包菜':'🥬','菠菜':'🥬','生菜':'🥬','葱':'🧅','葱花':'🧅','姜':'🥔','香菜':'🌿','韭菜':'🌿','金针菇':'🍄','香菇':'🍄','西兰花':'🥦',
+      '豆腐':'⬜','嫩豆腐':'⬜','豆皮':'🍞','千张':'🍞','火腿肠':'🌭','午餐肉':'🥫','鸡胸肉':'🍗','手撕鸡':'🍗','肉末':'🥩','肉松':'🥩','五花肉':'🥓','培根':'🥓',
+      '米饭':'🍚','白米饭':'🍚','热米饭':'🍚','剩饭':'🍚','大米':'🍚','挂面':'🍜','泡面':'🍜','方便面':'🍜','面条':'🍜','粉丝':'🍝','馒头':'🥯',
+      '吐司':'🍞','面包':'🍞','芝士':'🧀','牛奶':'🥛','酸奶':'🥛','香蕉':'🍌','玉米':'🌽','毛豆':'🌿','花生':'🥜','海带':'🌿',
+      '紫菜':'🌿','虾皮':'🦐','豆瓣酱':'🌶️','盐':'🧂','糖':'🧂','黑胡椒':'🧂','沙拉酱':'🍾','番茄酱':'🍅','淀粉':'🥣',
+      '清水':'💧','水':'💧','热油':'💧','油':'💧','葱油':'💧','冰块':'🧊','燕麦':'🌾','红薯':'🍠','萝卜':'🥕','胡萝卜':'🥕','冬瓜':'🍈','茄子':'🍆','青椒':'🌶️','丝瓜':'🥒'
     };
 
-    // 3. 50 道菜谱库（含正常 / 50%清冰箱混沌派 / 50%米其林发疯摆盘派）
-    // 字段说明：hasProtein 用于“连抽2次纯素第3次保底提蛋白”；need 为营养补丁类型
-    const DISHES = [
-      // === 5元以内 (16道) ===
-      { id: 1, name: "挂面荷包蛋青菜汤", budget: 5, tool: "电/火", flavor: "清淡", style: "正常", hasProtein: true, need: "fat", emoji: "🍜", items: ["挂面", "鸡蛋", "青菜", "盐/生抽", "香油"], steps: ["水开下挂面", "窝入鸡蛋", "丢青菜烫熟", "调味出锅"], quip: "经典 5 元救命三件套，暖胃又体面。" },
-      { id: 2, name: "酱油猪油拌饭", budget: 5, tool: "电", flavor: "重口", style: "正常", hasProtein: false, need: "protein", emoji: "🍚", items: ["热米饭", "猪油", "生抽", "葱花"], steps: ["米饭焖热", "挖勺猪油", "淋上生抽", "趁热拌匀"], quip: "碳水最原始的快乐，香到灵魂出窍。" },
-      { id: 3, name: "老干妈拌白米饭（尊享版）", budget: 5, tool: "电", flavor: "重口", style: "米其林", hasProtein: false, need: "sodium", emoji: "🥫", items: ["白米饭", "老干妈", "温白开"], steps: ["米饭压圆模", "顶置一勺辣酱", "配杯温开水", "拍照开动"], quip: "碳水与红油的尊贵联姻，离财务自由近了 0.5 天。" },
-      { id: 4, name: "拍黄瓜配白粥", budget: 5, tool: "电", flavor: "清淡", style: "正常", hasProtein: false, need: "protein", emoji: "🥒", items: ["大米", "黄瓜", "蒜末", "醋/盐"], steps: ["小电锅煮粥", "黄瓜拍裂切段", "加蒜醋拌匀", "清爽开吃"], quip: "夏天省钱又刮油的极简组合。" },
-      { id: 5, name: "榨菜蛋花汤泡饭", budget: 5, tool: "电", flavor: "清淡", style: "正常", hasProtein: true, need: "vitc", emoji: "🥣", items: ["剩米饭", "榨菜包", "鸡蛋", "水"], steps: ["烧开水下榨菜", "淋蛋液成花", "倒入剩米饭", "一锅热乎出锅"], quip: "1 块钱榨菜撑起一整顿的鲜味。" },
-      { id: 6, name: "白灼生菜淋生抽", budget: 5, tool: "电/火", flavor: "清淡", style: "正常", hasProtein: false, need: "protein", emoji: "🥬", items: ["生菜", "蒜末", "生抽", "少油"], steps: ["水开焯生菜", "捞出沥干摆盘", "淋生抽与热油", "嘎嘣脆开吃"], quip: "肠胃今天会给你磕一个。" },
-      { id: 7, name: "葱油拌挂面", budget: 5, tool: "火", flavor: "重口", style: "正常", hasProtein: false, need: "protein", emoji: "🍝", items: ["挂面", "小葱", "油", "生抽/老抽"], steps: ["小火熬焦葱油", "调入生老抽糖", "煮熟挂面捞出", "浇油拌匀"], quip: "熬一碗葱油，够吃三天不重样。" },
-      { id: 8, name: "微波炉嫩蒸水蛋", budget: 5, tool: "电", flavor: "清淡", style: "正常", hasProtein: true, need: "vitc", emoji: "🥚", items: ["鸡蛋", "温水", "盐", "生抽/香油"], steps: ["蛋液加水搅匀", "撇去表面浮沫", "覆盖保鲜膜戳洞", "高火叮约4分钟"], quip: "比外卖蒸蛋嫩滑十倍，成本不到一块五。" },
-      { id: 9, name: "酸辣粉汤底乱炖白菜", budget: 5, tool: "电", flavor: "重口", style: "混沌", hasProtein: false, need: "sodium", emoji: "🍲", items: ["白菜/剩菜", "酸辣调料包", "粉丝"], steps: ["剩菜洗净切块", "调料包倒锅煮开", "全部丢入乱炖", "热辣吸汁出锅"], quip: "只要汤底够辣，白菜也能吃出人均 150 的错觉。" },
-      { id: 10, name: "水煮土豆蘸辣椒面", budget: 5, tool: "电", flavor: "重口", style: "米其林", hasProtein: false, need: "protein", emoji: "🥔", items: ["土豆", "盐", "辣椒面/烧烤料"], steps: ["土豆去皮切块", "盐水煮至粉糯", "控水精致摆盘", "蘸干料慢品"], quip: "爱尔兰贵族下午茶（待业限定版）。" },
-      { id: 11, name: "冲泡紫菜蛋花汤配馒头", budget: 5, tool: "电", flavor: "清淡", style: "正常", hasProtein: true, need: "vitc", emoji: "🥟", items: ["紫菜", "鸡蛋", "馒头", "开水/盐"], steps: ["撕紫菜加盐", "滚水冲入蛋液", "配个大白馒头", "五分钟解决"], quip: "懒人极速回血，洗碗都只需要冲一下。" },
-      { id: 12, name: "中式布鲁斯盖塔（烤馒头抹腐乳）", budget: 5, tool: "电/火", flavor: "重口", style: "米其林", hasProtein: false, need: "sodium", emoji: "🍞", items: ["剩馒头", "腐乳", "葱花"], steps: ["馒头切薄片", "小火煎至两面金黄", "抹上红腐乳酱", "点缀葱花摆盘"], quip: "法餐看了沉默，咬一口酥脆掉渣。" },
-      { id: 13, name: "手撕清炒包菜", budget: 5, tool: "火", flavor: "清淡", style: "正常", hasProtein: false, need: "protein", emoji: "🥗", items: ["包菜", "蒜片", "盐", "生抽"], steps: ["包菜手撕成片", "油热爆香蒜片", "大火快炒断生", "加盐生抽出锅"], quip: "一颗包菜吃三顿，省钱届常青树。" },
-      { id: 14, name: "醋溜脆豆芽", budget: 5, tool: "火", flavor: "重口", style: "正常", hasProtein: false, need: "protein", emoji: "🌱", items: ["绿豆芽", "蒜末", "干辣椒", "醋"], steps: ["豆芽洗净控水", "炝锅爆香蒜辣", "大火猛炒豆芽", "淋醋翻匀出锅"], quip: "酸爽脆嫩，专治没胃口。" },
-      { id: 15, name: "电饭煲胡萝卜一锅焖", budget: 5, tool: "电", flavor: "清淡", style: "正常", hasProtein: false, need: "protein", emoji: "🥕", items: ["大米", "胡萝卜", "油/盐", "生抽"], steps: ["大米淘洗加水", "胡萝卜切丁铺上", "滴油加盐生抽", "按煮饭键躺平"], quip: "省掉炒锅洗碗，电子锅的胜利。" },
-      { id: 16, name: "昨日菜汤煮挂面大乱炖", budget: 5, tool: "电/火", flavor: "重口", style: "混沌", hasProtein: false, need: "vitc", emoji: "🥘", items: ["昨天剩菜汤", "挂面", "零碎菜叶"], steps: ["剩汤加水烧开", "下挂面煮软", "冰箱边角料全下", "一锅干掉零浪费"], quip: "只要不浪费昨天的汤，今天就没白熬。" },
-
-      // === 10元以内 (18道) ===
-      { id: 17, name: "番茄炒蛋盖饭", budget: 10, tool: "火", flavor: "清淡", style: "正常", hasProtein: true, need: "fat", emoji: "🍅", items: ["番茄", "鸡蛋", "米饭", "盐/糖"], steps: ["蛋液炒熟盛出", "番茄炒出红汁", "倒入鸡蛋翻匀", "盖在热米饭上"], quip: "国民级稳妥之选，永远不会踩雷。" },
-      { id: 18, name: "酸辣土豆丝拌饭", budget: 10, tool: "火", flavor: "重口", style: "正常", hasProtein: false, need: "protein", emoji: "🥢", items: ["土豆", "干辣椒", "醋/蒜", "米饭"], steps: ["土豆切细丝泡水", "热油爆香辣椒蒜", "猛火炒土豆丝", "淋白醋出锅拌饭"], quip: "碳水配碳水，快乐加倍（记得补个蛋）。" },
-      { id: 19, name: "蒜蓉油麦菜 + 煎蛋", budget: 10, tool: "火", flavor: "清淡", style: "正常", hasProtein: true, need: "fat", emoji: "🍳", items: ["油麦菜", "鸡蛋", "蒜末", "生抽"], steps: ["先煎个焦边蛋", "留底油爆香蒜末", "油麦菜大火翻炒", "合体装盘开吃"], quip: "有菜有蛋有颜值，打工人标准体面餐。" },
-      { id: 20, name: "素版麻婆豆腐", budget: 10, tool: "火", flavor: "重口", style: "正常", hasProtein: true, need: "sodium", emoji: "🌶️", items: ["嫩豆腐", "豆瓣酱", "蒜末", "淀粉水"], steps: ["豆腐切块焯盐水", "小火炒出红油", "加水煮豆腐入味", "勾芡撒葱花"], quip: "一盘能干掉两碗米饭的穷鬼下饭王。" },
-      { id: 21, name: "老干妈炒一切（剩菜大乱炖）", budget: 10, tool: "火", flavor: "重口", style: "混沌", hasProtein: false, need: "sodium", emoji: "🔥", items: ["剩米饭", "冰箱边角料", "老干妈", "生抽"], steps: ["所有剩料切丁", "热油下锅翻炒", "挖一大勺老干妈", "米饭下锅炒散"], quip: "只要铲子挥得够快，冰箱里的存货就追不上保质期。" },
-      { id: 22, name: "电饭煲一整颗番茄饭", budget: 10, tool: "电", flavor: "清淡", style: "正常", hasProtein: false, need: "protein", emoji: "🍅", items: ["大米", "大番茄1颗", "火腿/香肠", "黑胡椒/盐"], steps: ["米淘好放少许水", "番茄去蒂放中央", "四周摆火腿丁", "煮熟后捣烂拌匀"], quip: "一键出锅，满屋子都是酸甜番茄香。" },
-      { id: 23, name: "香菇青菜肉末面", budget: 10, tool: "电/火", flavor: "清淡", style: "正常", hasProtein: true, need: "fat", emoji: "🍄", items: ["面条", "香菇", "少量肉末", "青菜"], steps: ["炒香肉末和香菇", "加水烧开下挂面", "最后放青菜烫熟", "淋生抽香油出锅"], quip: "汤鲜味美，像妈妈煮的味道。" },
-      { id: 24, name: "皮蛋瘦肉粥（小电锅版）", budget: 10, tool: "电", flavor: "清淡", style: "正常", hasProtein: true, need: "vitc", emoji: "🥣", items: ["大米", "皮蛋1颗", "瘦肉丝", "姜丝"], steps: ["大米泡水煮开花", "加入皮蛋丁姜丝", "倒入肉丝滑散", "加盐葱花搅匀"], quip: "熬夜焦虑后的极致胃部抚慰。" },
-      { id: 25, name: "凉拌鸡丝黄瓜", budget: 10, tool: "电", flavor: "清淡", style: "正常", hasProtein: true, need: "fat", emoji: "🍗", items: ["鸡胸肉", "黄瓜", "蒜末", "生抽/醋"], steps: ["鸡胸肉冷水煮熟", "放凉手撕成丝", "黄瓜切丝铺底", "淋凉拌汁抓匀"], quip: "减脂省钱双赢，吃完整个人都轻盈了。" },
-      { id: 26, name: "孜然火腿土豆块", budget: 10, tool: "火", flavor: "重口", style: "正常", hasProtein: true, need: "vitc", emoji: "🍢", items: ["土豆", "火腿肠", "孜然粉", "辣椒面"], steps: ["土豆煎至两面焦", "倒入火腿块翻炒", "狂撒孜然辣椒面", "颠锅出香味"], quip: "闭上眼假装自己在夜市摊撸串。" },
-      { id: 27, name: "米其林摆盘火腿肠配泡面", budget: 10, tool: "电", flavor: "重口", style: "米其林", hasProtein: true, need: "sodium", emoji: "🍽️", items: ["方便面", "火腿肠", "白盘子", "葱花点缀"], steps: ["泡面煮熟沥干", "火腿肠斜切45°", "面卷成球摆盘中", "火腿绕圈撒葱"], quip: "摆盘决定了身价，今晚你是五星级行政总厨。" },
-      { id: 28, name: "剩馒头裹蛋液混沌炒", budget: 10, tool: "火", flavor: "重口", style: "混沌", hasProtein: true, need: "vitc", emoji: "🍳", items: ["剩馒头", "鸡蛋", "剩青菜/火腿", "盐/椒盐"], steps: ["馒头切丁裹蛋液", "热油炒至微焦", "丢入剩菜边角料", "撒椒盐大火收尾"], quip: "干巴巴的剩馒头秒变酥香金块。" },
-      { id: 29, name: "法式泡面煎蛋双层堡", budget: 10, tool: "火", flavor: "重口", style: "米其林", hasProtein: true, need: "vitc", emoji: "🍔", items: ["方便面", "鸡蛋2个", "生菜叶", "火腿片"], steps: ["煮面拌蛋煎成饼", "另煎荷包蛋火腿", "两片面饼夹内馅", "对半切开摆拍"], quip: "麦当劳看了连夜开会，建议申请非遗。" },
-      { id: 30, name: "微波炉芝士土豆泥", budget: 10, tool: "电", flavor: "清淡", style: "正常", hasProtein: true, need: "vitc", emoji: "🧀", items: ["土豆1个", "芝士片", "牛奶少许", "黑胡椒"], steps: ["土豆去皮叮熟", "压泥加牛奶拌匀", "铺上芝士片", "再叮 1 分钟拉丝"], quip: "不用开火的温柔奶香碳水炸弹。" },
-      { id: 31, name: "青椒煎荷包蛋", budget: 10, tool: "火", flavor: "重口", style: "正常", hasProtein: true, need: "fat", emoji: "🫑", items: ["青椒/螺丝椒", "鸡蛋2个", "蒜末", "生抽/蚝油"], steps: ["煎两颗荷包蛋", "青椒切块煸虎皮", "鸡蛋切块回锅", "淋生抽蚝油焖汁"], quip: "香辣入味，能让人一口气连吃三碗饭。" },
-      { id: 32, name: "酸菜鱼调料煮豆腐", budget: 10, tool: "电/火", flavor: "重口", style: "正常", hasProtein: true, need: "sodium", emoji: "🐟", items: ["酸菜鱼料包", "老豆腐", "豆芽", "水"], steps: ["爆香酸菜料包", "加水煮开", "下豆腐块和豆芽", "炖 5 分钟入味"], quip: "没有鱼没关系，灵魂酸菜汤已经赢了。" },
-      { id: 33, name: "米其林刺身风味魔芋爽盖饭", budget: 10, tool: "电", flavor: "重口", style: "米其林", hasProtein: false, need: "sodium", emoji: "🍱", items: ["白米饭", "魔芋爽2包", "小米辣/蒜", "海苔碎"], steps: ["米饭整成方砖", "魔芋爽铺成花瓣", "撒小米辣和蒜末", "淋上红油点缀"], quip: "舌尖上的极限蹦极，省下的钱够多睡两小时。" },
-      { id: 34, name: "冬瓜海带丸子汤", budget: 10, tool: "电/火", flavor: "清淡", style: "正常", hasProtein: true, need: "fat", emoji: "🍲", items: ["冬瓜", "海带结", "冻丸子几颗", "盐/胡椒"], steps: ["水开先煮丸子", "下海带和冬瓜片", "煮至冬瓜透明", "加盐白胡椒出锅"], quip: "清爽低卡，喝完浑身舒坦。" },
-
-      // === 15-20元 (16道) ===
-      { id: 35, name: "青椒肉丝盖饭", budget: 20, tool: "火", flavor: "重口", style: "正常", hasProtein: true, need: "vitc", emoji: "🥩", items: ["猪里脊", "青椒", "米饭", "生抽/淀粉"], steps: ["肉丝加淀粉腌制", "热油滑熟盛出", "青椒炒断生", "肉丝回锅合炒"], quip: "馆子级下饭神菜，自己做只要一半钱。" },
-      { id: 36, name: "鸡腿炖土豆", budget: 20, tool: "电/火", flavor: "清淡", style: "正常", hasProtein: true, need: "vitc", emoji: "🍗", items: ["琵琶腿2个", "土豆", "姜片", "生抽/老抽"], steps: ["鸡腿焯水去腥", "炒糖色或直接炖", "加土豆块焖煮", "大火收汁裹满土豆"], quip: "软糯土豆吸饱肉汁，治愈所有焦虑。" },
-      { id: 37, name: "可乐鸡翅（一人食小份）", budget: 20, tool: "火", flavor: "清淡", style: "正常", hasProtein: true, need: "vitc", emoji: "🥤", items: ["鸡翅中5只", "可乐半罐", "姜片", "生抽"], steps: ["鸡翅划刀煎两面", "加姜片生抽上色", "倒入可乐没过", "中小火收浓汁"], quip: "甜甜咸咸，今天给自己颁个生活进步奖。" },
-      { id: 38, name: "蒜蓉粉丝蒸虾仁金针菇", budget: 20, tool: "电", flavor: "清淡", style: "正常", hasProtein: true, need: "fat", emoji: "🦐", items: ["虾仁", "粉丝", "金针菇", "蒜蓉/生抽"], steps: ["粉丝泡软铺盘底", "叠放金针菇虾仁", "浇上蒜蓉生抽汁", "上锅蒸 8 分钟"], quip: "看着像大餐，实际全靠电锅蒸。" },
-      { id: 39, name: "居家麻辣香锅（混沌版）", budget: 20, tool: "火", flavor: "重口", style: "混沌", hasProtein: true, need: "sodium", emoji: "🌶️", items: ["冰箱存货素菜", "午餐肉", "香锅底料", "芝麻"], steps: ["所有食材焯水", "小火炒香底料", "全部倒入大火翻炒", "撒白芝麻出锅"], quip: "一次性清空冰箱里快放坏的所有边角料。" },
-      { id: 40, name: "黑椒牛肉粒炒杏鲍菇", budget: 20, tool: "火", flavor: "重口", style: "正常", hasProtein: true, need: "vitc", emoji: "🥩", items: ["牛肉粒", "杏鲍菇", "黑胡椒碎", "蒜片"], steps: ["杏鲍菇切丁煎香", "牛肉粒大火煎变色", "混合撒黑胡椒海盐", "颠锅出锅"], quip: "媲美西餐厅 88 元一道的前菜。" },
-      { id: 41, name: "肥牛金针菇酸汤锅", budget: 20, tool: "电/火", flavor: "重口", style: "正常", hasProtein: true, need: "sodium", emoji: "🥘", items: ["肥牛卷", "金针菇", "黄灯笼辣酱", "番茄"], steps: ["炒番茄出沙加辣酱", "添水煮开下金针菇", "放入肥牛涮熟", "连汤带肉开吃"], quip: "酸辣开胃，一口下去额头微汗超级爽。" },
-      { id: 42, name: "电饭煲广式腊肠焖饭", budget: 20, tool: "电", flavor: "清淡", style: "正常", hasProtein: true, need: "vitc", emoji: "🍚", items: ["大米", "广式腊肠", "青菜", "生抽/蚝油"], steps: ["大米加水摆腊肠", "按煮饭键自动焖", "青菜烫熟摆边上", "淋特调豉油拌匀"], quip: "腊肠油脂渗进每粒米里，懒人天堂。" },
-      { id: 43, name: "迷你版红烧排骨", budget: 20, tool: "电/火", flavor: "重口", style: "正常", hasProtein: true, need: "vitc", emoji: "🍖", items: ["排骨半斤", "八角/姜", "生抽/老抽", "冰糖"], steps: ["排骨焯水沥干", "冰糖炒色下排骨", "加水没过炖40分", "大火收亮汁"], quip: "偶尔吃顿好的，提醒自己依然值得。" },
-      { id: 44, name: "奶白鲫鱼豆腐汤", budget: 20, tool: "火", flavor: "清淡", style: "正常", hasProtein: true, need: "vitc", emoji: "🐟", items: ["鲫鱼1条", "嫩豆腐", "姜片", "葱花"], steps: ["鱼煎至两面金黄", "冲入滚烫开水", "下豆腐大火煮白", "加盐撒葱花"], quip: "营养直接拉满，喝完像做了一次全身 SPA。" },
-      { id: 45, name: "番茄肥牛汤面", budget: 20, tool: "电/火", flavor: "清淡", style: "正常", hasProtein: true, need: "fat", emoji: "🍜", items: ["番茄", "肥牛卷", "挂面/乌冬", "盐/生抽"], steps: ["番茄炒出浓汁加水", "下入面条煮熟", "放入肥牛卷烫熟", "连汤大口嗦面"], quip: "酸甜鲜美，比外卖快餐强太多。" },
-      { id: 46, name: "临期打折熟食法式拼盘 + 冰可乐", budget: 20, tool: "电", flavor: "重口", style: "米其林", hasProtein: true, need: "vitc", emoji: "🥂", items: ["超市5折烤鸡", "打折卤菜", "冰可乐", "白盘子"], steps: ["晚8点蹲点抢购", "熟食分开精美摆盘", "高脚杯倒满可乐", "开灯假装在巴黎"], quip: "卡点抢到 5 折烤鸡那一刻，你就是华尔街之狼。" },
-      { id: 47, name: "假装露营·电烤盘五花肉", budget: 20, tool: "电", flavor: "重口", style: "米其林", hasProtein: true, need: "vitc", emoji: "🏕️", items: ["五花肉片", "生菜叶", "蒜片", "烤肉蘸料"], steps: ["关掉客厅主灯", "打开手机手电筒", "小电锅煎脆五花", "包生菜一口闷"], quip: "足不出户省下 500 块露营装备费。" },
-      { id: 48, name: "豪华部队火锅（清冰箱顶配版）", budget: 20, tool: "电", flavor: "重口", style: "混沌", hasProtein: true, need: "sodium", emoji: "🍲", items: ["泡面", "午餐肉", "芝士片", "冰箱剩菜"], steps: ["所有食材整齐码锅", "加辣酱加水煮沸", "顶上放一片芝士", "煮化直接用锅吃"], quip: "万物皆可部队锅，连洗碗都省了。" },
-      { id: 49, name: "香煎巴沙鱼排配白灼西兰花", budget: 20, tool: "火", flavor: "清淡", style: "正常", hasProtein: true, need: "fat", emoji: "🥦", items: ["巴沙鱼排", "西兰花", "黑胡椒", "海盐"], steps: ["鱼排解冻吸干水", "少油煎至金黄", "西兰花焯水摆边", "撒黑胡椒海盐"], quip: "高蛋白低负担，无刺大口吃鱼超爽。" },
-      { id: 50, name: "尊贵手撕整只盐焗鸡腿 + 冰汽水", budget: 20, tool: "电", flavor: "重口", style: "米其林", hasProtein: true, need: "vitc", emoji: "🍗", items: ["大盐焗鸡腿", "冰汽水", "一次性手套", "餐巾纸"], steps: ["鸡腿撕成条摆盘", "冰汽水拉开拉环", "放一首爵士BGM", "大口吃肉不思考"], quip: "什么都别想了，今晚先当一只快乐的食肉动物。" }
-    ];
-
-    // 状态与本地缓存（防重冷却：抽过的菜谱权重 × 0.5）
-    const state = {
-      budget: "all",
-      tool: "all",
-      flavor: "all",
-      drawnIds: JSON.parse(localStorage.getItem("poor_drawn_ids") || "[]"),
-      vegStreak: Number(localStorage.getItem("poor_veg_streak") || "0")
-    };
-
-    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-
-    function saveState() {
-      localStorage.setItem("poor_drawn_ids", JSON.stringify(state.drawnIds));
-      localStorage.setItem("poor_veg_streak", String(state.vegStreak));
-      updateStatus();
-    }
-
-    function getFilteredPool() {
-      return DISHES.filter(d => {
-        if (state.budget !== "all") {
-          const b = Number(state.budget);
-          if (b === 5 && d.budget !== 5) return false;
-          if (b === 10 && d.budget !== 10) return false;
-          if (b === 20 && d.budget !== 20) return false;
-        }
-        if (state.tool !== "all") {
-          if (!d.tool.includes(state.tool)) return false;
-        }
-        if (state.flavor !== "all") {
-          if (d.flavor !== state.flavor) return false;
-        }
-        return true;
-      });
-    }
-
-    function updateStatus() {
-      const pool = getFilteredPool();
-      document.getElementById("poolInfo").textContent = `当前题库：${pool.length} 道菜`;
-      const uniqueDrawn = new Set(state.drawnIds).size;
-      document.getElementById("historyInfo").textContent = `已抽过：${uniqueDrawn} 道（下次权重×0.5）`;
-    }
-
-    // 加权随机：抽过的权重减半；若连续2次纯素，第3次自动提高蛋白菜权重
-    function weightedDraw(pool) {
-      const boostProtein = state.vegStreak >= 2;
-      const weights = pool.map(d => {
-        let w = state.drawnIds.includes(d.id) ? 0.5 : 1.0;
-        if (boostProtein && d.hasProtein) w *= 2.5;
-        return w;
-      });
-      const total = weights.reduce((a, b) => a + b, 0);
-      let r = Math.random() * total;
-      for (let i = 0; i < pool.length; i++) {
-        r -= weights[i];
-        if (r <= 0) return pool[i];
+    function getIngIcon(name) {
+      if (ICON_DICT[name]) return ICON_DICT[name];
+      for (const k in ICON_DICT) {
+        if (name.includes(k)) return ICON_DICT[k];
       }
-      return pool[pool.length - 1];
+      return '🥣';
     }
 
-    // 渲染图2同款极简竖图占位（如果本地 images/dish_XX.jpg 存在则自动显示高清图）
-    function renderVisual(dish) {
-      const wrap = document.getElementById("imgWrap");
-      const num = String(dish.id).padStart(2, "0");
-      const imgPath = `images/dish_${num}.jpg`;
+    const DISHES = [
+      { id: 1, name: '白粥配腐乳', budget: '5元内', cooker: '电饭煲', taste: '清淡', vibe: '极限续命', emoji: '🍚', ing: ['大米','清水','腐乳','葱花'], steps: ['大米淘洗加水','电饭煲煮粥','盛出热粥','挖半块腐乳开吃'], quote: '穷归穷，胃得暖着。' },
+      { id: 2, name: '酱油葱油拌面', budget: '5元内', cooker: '燃气灶', taste: '咸香', vibe: '正常救命', emoji: '🍜', ing: ['挂面','葱花','生抽','油'], steps: ['沸水煮熟挂面','过凉水沥干','小火炸香葱油','淋生抽拌匀'], quote: '十块钱都不用，香迷糊了。' },
+      { id: 3, name: '清水煮泡面加蛋', budget: '5元内', cooker: '燃气灶', taste: '咸香', vibe: '正常救命', emoji: '🍜', ing: ['泡面','鸡蛋','清水','葱花'], steps: ['锅中烧开水','下泡面和调料','卧一个荷包蛋','撒葱花出锅'], quote: '深夜加班与待业的统一圣餐。' },
+      { id: 4, name: '醋溜土豆丝', budget: '5元内', cooker: '燃气灶', taste: '酸辣', vibe: '正常救命', emoji: '🥔', ing: ['土豆','干辣椒','蒜末','醋'], steps: ['土豆切丝泡水','爆香蒜末辣椒','大火翻炒土豆丝','淋醋出锅'], quote: '一颗土豆撑起一顿尊严。' },
+      { id: 5, name: '榨菜蛋花汤泡饭', budget: '5元内', cooker: '燃气灶', taste: '咸香', vibe: '极限续命', emoji: '🍲', ing: ['榨菜','鸡蛋','剩饭','清水'], steps: ['清水煮沸下榨菜','淋入蛋液成花','倒入剩饭烫热','撒葱花喝汤'], quote: '连菜带饭一碗端，洗碗都省一半。' },
+      { id: 6, name: '手撕凉拌黄瓜', budget: '5元内', cooker: '免开火', taste: '酸辣', vibe: '清冰箱混沌', emoji: '🥒', ing: ['黄瓜','蒜末','醋','辣椒油'], steps: ['黄瓜拍碎切段','加入蒜末和醋','淋一勺辣椒油','抓匀腌5分钟'], quote: '不用开火，热量也低到像钱包。' },
+      { id: 7, name: '老干妈拌米饭', budget: '5元内', cooker: '免开火', taste: '香辣', vibe: '极限续命', emoji: '🍚', ing: ['热米饭','老干妈','香油','葱花'], steps: ['盛一碗热米饭','挖两大勺老干妈','滴几滴香油','拌匀直接开炫'], quote: '陶华碧女士救我狗命。' },
+      { id: 8, name: '白灼手撕包菜', budget: '5元内', cooker: '燃气灶', taste: '清淡', vibe: '正常救命', emoji: '🥬', ing: ['包菜','蒜末','生抽','油'], steps: ['包菜手撕洗净','沸水焯烫1分钟','捞出摆蒜末','淋热油和生抽'], quote: '便宜大碗，脆甜下饭。' },
+      { id: 9, name: '微波炉蒸蛋羹', budget: '5元内', cooker: '微波炉', taste: '清淡', vibe: '正常救命', emoji: '🥚', ing: ['鸡蛋','清水','生抽','香油'], steps: ['鸡蛋加温水打散','盖膜扎小孔','微波高火3分钟','淋生抽香油'], quote: '比打工人心脏还脆弱的嫩滑。' },
+      { id: 10, name: '蒜蓉炒青菜', budget: '5元内', cooker: '燃气灶', taste: '清淡', vibe: '正常救命', emoji: '🥬', ing: ['青菜','蒜末','盐','油'], steps: ['青菜洗净沥干','热油爆香蒜末','大火快炒断生','加盐翻匀出锅'], quote: '吃点绿的，安慰一下身体。' },
+      { id: 11, name: '紫菜蛋花汤配馒头', budget: '5元内', cooker: '燃气灶', taste: '清淡', vibe: '极限续命', emoji: '🥣', ing: ['紫菜','鸡蛋','馒头','虾皮'], steps: ['水开下紫菜虾皮','淋入搅散蛋液','加盐香油关火','配热馒头啃'], quote: '碳水配蛋白质，朴素但管饱。' },
+      { id: 12, name: '酸辣凉拌粉丝', budget: '5元内', cooker: '免开火', taste: '酸辣', vibe: '正常救命', emoji: '🍝', ing: ['粉丝','蒜末','醋','小米辣'], steps: ['开水泡软粉丝','沥干过凉水','放蒜末小米辣','加醋生抽拌匀'], quote: '嗦一口，烦恼暂缓三秒。' },
+      { id: 13, name: '电饭煲焖白饭煎蛋', budget: '5元内', cooker: '电饭煲', taste: '咸香', vibe: '正常救命', emoji: '🍳', ing: ['大米','鸡蛋','生抽','油'], steps: ['电饭煲正常煮饭','剩5分钟打入蛋','焖熟至半流心','淋生抽拌饭'], quote: '一口爆浆，穷鬼版溏心蛋饭。' },
+      { id: 14, name: '醋溜脆豆芽', budget: '5元内', cooker: '燃气灶', taste: '重口味', vibe: '正常救命', emoji: '🌱', ing: ['绿豆芽','蒜末','干辣椒','醋'], steps: ['豆芽洗净控水','炝锅爆香蒜辣','大火猛炒豆芽','淋醋翻匀出锅'], quote: '酸爽脆嫩，专治没胃口。' },
+      { id: 15, name: '凉拌嫩豆腐', budget: '5元内', cooker: '免开火', taste: '咸香', vibe: '正常救命', emoji: '🥣', ing: ['嫩豆腐','生抽','香油','葱花'], steps: ['豆腐切块装盘','撒上新鲜葱花','淋生抽和香油','轻拌即可开吃'], quote: '入口即化，像发完工资的钱包。' },
+      { id: 16, name: '番茄鸡蛋面', budget: '10元档', cooker: '燃气灶', taste: '酸甜', vibe: '正常救命', emoji: '🍜', ing: ['番茄','鸡蛋','挂面','葱花'], steps: ['炒熟鸡蛋盛出','炒软番茄出沙','加水煮开下面','回锅鸡蛋撒葱'], quote: '永远不会出错的治愈国民面。' },
+      { id: 17, name: '黄金蛋炒饭', budget: '10元档', cooker: '燃气灶', taste: '咸香', vibe: '正常救命', emoji: '🍳', ing: ['剩饭','鸡蛋','火腿肠','葱花'], steps: ['蛋液拌匀剩饭','热油炒香火腿','倒入米饭炒散','撒葱花出锅'], quote: '米粒金黄，身价仿佛翻倍。' },
+      { id: 18, name: '番茄炒蛋盖浇饭', budget: '10元档', cooker: '燃气灶', taste: '酸甜', vibe: '正常救命', emoji: '🍅', ing: ['番茄','鸡蛋','米饭','糖'], steps: ['嫩炒鸡蛋盛出','炒出番茄红汁','加少许糖盐收汁','直接盖在饭上'], quote: '汤汁拌饭，能干三碗。' },
+      { id: 19, name: '火腿肠蛋饼', budget: '10元档', cooker: '燃气灶', taste: '咸香', vibe: '正常救命', emoji: '🥞', ing: ['鸡蛋','火腿肠','葱花','油'], steps: ['火腿肠切片煎香','倒入蛋液葱花','小火煎至凝固','卷起切块开吃'], quote: '街边摊平替，成本不到三块。' },
+      { id: 20, name: '微波炉芝士玉米杯', budget: '10元档', cooker: '微波炉', taste: '奶香', vibe: '米其林发疯派', emoji: '🌽', ing: ['玉米','芝士','火腿肠','牛奶'], steps: ['玉米火腿拌匀','加一勺牛奶','铺满芝士碎','微波2分钟拉丝'], quote: '拉丝那一刻，感觉还在过周末。' },
+      { id: 21, name: '麻酱拌面加黄瓜丝', budget: '10元档', cooker: '燃气灶', taste: '咸香', vibe: '正常救命', emoji: '🍜', ing: ['挂面','黄瓜','蒜末','生抽'], steps: ['挂面煮熟过凉','黄瓜切细丝','调好蒜水酱汁','拌匀爽滑开吃'], quote: '夏天续命神作，香到舔盘。' },
+      { id: 22, name: '青椒炒豆皮', budget: '10元档', cooker: '燃气灶', taste: '香辣', vibe: '正常救命', emoji: '🌶️', ing: ['豆皮','青椒','蒜末','蚝油'], steps: ['豆皮青椒切丝','爆香蒜末','下锅大火翻炒','加蚝油生抽'], quote: '素菜里的肉感担当。' },
+      { id: 23, name: '金针菇肥牛平替汤', budget: '10元档', cooker: '燃气灶', taste: '酸辣', vibe: '清冰箱混沌', emoji: '🍄', ing: ['金针菇','番茄','火腿肠','鸡蛋'], steps: ['番茄炒出浓汤','加水煮金针菇','下火腿和蛋花','酸辣开胃出锅'], quote: '没钱买肥牛，但汤一样好喝。' },
+      { id: 24, name: '电饭煲懒人焖饭', budget: '10元档', cooker: '电饭煲', taste: '咸香', vibe: '正常救命', emoji: '🍚', ing: ['大米','土豆','火腿肠','蚝油'], steps: ['土豆火腿切丁','放入洗好的米','加生抽蚝油水','一键煮饭闷熟'], quote: '一键开启躺平干饭模式。' },
+      { id: 25, name: '蒜蓉粉丝蒸金针菇', budget: '10元档', cooker: '微波炉', taste: '蒜香', vibe: '正常救命', emoji: '🍄', ing: ['金针菇','粉丝','蒜末','生抽'], steps: ['盘底铺软粉丝','码上金针菇','铺蒜末淋生抽','微波高火4分钟'], quote: '夜宵摊38元，自己做5元。' },
+      { id: 26, name: '香蕉牛奶燕麦杯', budget: '10元档', cooker: '免开火', taste: '香甜', vibe: '极限续命', emoji: '🍌', ing: ['香蕉','牛奶','燕麦','酸奶'], steps: ['香蕉压泥切片','倒入燕麦牛奶','淋一层酸奶','拌匀即刻开吃'], quote: '伪装成自律精英的省钱早餐。' },
+      { id: 27, name: '米其林摆盘火腿肠泡面', budget: '10元档', cooker: '燃气灶', taste: '咸香', vibe: '米其林发疯派', emoji: '🌭', ing: ['泡面','火腿肠','鸡蛋','青菜'], steps: ['泡面煮熟卷成塔','火腿雕花煎香','摆溏心蛋青菜','拍照假装法餐'], quote: '虽然只要八块，但仪式感值八百。' },
+      { id: 28, name: '洋葱炒鸡蛋', budget: '10元档', cooker: '燃气灶', taste: '咸香', vibe: '正常救命', emoji: '🧅', ing: ['洋葱','鸡蛋','生抽','油'], steps: ['洋葱切丝炒香','倒入炒好鸡蛋','淋半勺生抽','翻炒两下出锅'], quote: '甜脆洋葱配蛋香，下饭一绝。' },
+      { id: 29, name: '包菜炒粉丝', budget: '10元档', cooker: '燃气灶', taste: '咸香', vibe: '正常救命', emoji: '🥬', ing: ['包菜','粉丝','鸡蛋','老干妈'], steps: ['泡软粉丝拌油','炒散鸡蛋包菜','下粉丝老干妈','大火炒匀出锅'], quote: '碳水叠碳水，快乐翻双倍。' },
+      { id: 30, name: '吐司鸡蛋三明治', budget: '10元档', cooker: '免开火', taste: '奶香', vibe: '正常救命', emoji: '🥪', ing: ['吐司','鸡蛋','生菜','沙拉酱'], steps: ['煮蛋压碎拌酱','吐司铺生菜蛋','盖上另一片吐司','对角切开开吃'], quote: '便利店卖15，自己做只要4块。' },
+      { id: 31, name: '嫩煎鸡胸肉配青菜', budget: '15-20元', cooker: '燃气灶', taste: '清淡', vibe: '正常救命', emoji: '🍗', ing: ['鸡胸肉','青菜','黑胡椒','生抽'], steps: ['鸡肉切片腌制','平底锅煎金黄','顺手烫熟青菜','撒黑胡椒摆盘'], quote: '省钱顺便把身材练了。' },
+      { id: 32, name: '电饭煲一整颗番茄饭', budget: '15-20元', cooker: '电饭煲', taste: '咸香', vibe: '米其林发疯派', emoji: '🍅', ing: ['番茄','大米','培根','玉米'], steps: ['米中放整颗番茄','周围铺培根玉米','加生抽黑胡椒','煮熟捣烂拌匀'], quote: '红遍全网的懒人神饭，真的香。' },
+      { id: 33, name: '午餐肉煎蛋芝士泡面', budget: '15-20元', cooker: '燃气灶', taste: '重口味', vibe: '米其林发疯派', emoji: '🥫', ing: ['泡面','午餐肉','鸡蛋','芝士'], steps: ['煎香两片午餐肉','煮面加一颗蛋','铺一片芝士片','盖盖焖融开吃'], quote: '今天的顶配豪华奖励餐。' },
+      { id: 34, name: '肉末茄子盖饭', budget: '15-20元', cooker: '燃气灶', taste: '重口味', vibe: '正常救命', emoji: '🍆', ing: ['茄子','肉末','蒜末','豆瓣酱'], steps: ['茄子切条炒软','爆香蒜末肉末','加豆瓣酱翻炒','焖熟盖饭开吃'], quote: '米饭杀手，一顿能多吃两碗。' },
+      { id: 35, name: '家常麻婆豆腐', budget: '15-20元', cooker: '燃气灶', taste: '麻辣', vibe: '正常救命', emoji: '🍲', ing: ['嫩豆腐','肉末','豆瓣酱','葱花'], steps: ['炒香肉末豆瓣酱','加水烧开下豆腐','勾薄芡收浓汁','撒葱花出锅'], quote: '又麻又辣，眼泪都干饭干忘了。' },
+      { id: 36, name: '香菇鸡肉焖饭', budget: '15-20元', cooker: '电饭煲', taste: '咸香', vibe: '正常救命', emoji: '🍄', ing: ['鸡胸肉','香菇','大米','蚝油'], steps: ['香菇鸡丁炒香','倒入电饭煲米','加蚝油生抽水','煮熟焖5分钟'], quote: '揭盖那一瞬间香气满屋。' },
+      { id: 37, name: '微波炉芝士焗土豆泥', budget: '15-20元', cooker: '微波炉', taste: '奶香', vibe: '米其林发疯派', emoji: '🥔', ing: ['土豆','芝士','培根','黑胡椒'], steps: ['土豆蒸软压泥','拌入煎香培根','铺满芝士碎','微波融化撒胡椒'], quote: '西餐厅卖48，在家不到12块。' },
+      { id: 38, name: '番茄肉末拌面', budget: '15-20元', cooker: '燃气灶', taste: '酸甜', vibe: '正常救命', emoji: '🍝', ing: ['番茄','肉末','挂面','生抽'], steps: ['肉末炒变色盛出','炒软番茄成酱','倒入肉末熬浓','浇在热面上拌'], quote: '平替意面，酸甜肉香超满足。' },
+      { id: 39, name: '煎五花肉卷生菜', budget: '15-20元', cooker: '燃气灶', taste: '咸香', vibe: '米其林发疯派', emoji: '🥓', ing: ['五花肉','生菜','蒜瓣','辣椒'], steps: ['五花肉煎焦黄','剪成小块配蒜','生菜包裹肉蒜','一口塞进嘴里'], quote: '在家实现韩式烤肉自由。' },
+      { id: 40, name: '青椒炒肉丝盖饭', budget: '15-20元', cooker: '燃气灶', taste: '咸香', vibe: '正常救命', emoji: '🥩', ing: ['肉末','青椒','淀粉','生抽'], steps: ['肉丝加淀粉抓匀','热油滑散盛出','爆炒青椒断生','合炒淋生抽'], quote: '最朴实的打工人的幸福感。' },
+      { id: 41, name: '黄瓜火腿三明治双拼', budget: '15-20元', cooker: '免开火', taste: '清淡', vibe: '正常救命', emoji: '🥪', ing: ['吐司','火腿肠','黄瓜','芝士'], steps: ['黄瓜切薄片','叠放火腿芝士','夹进吐司压实','切小块方便吃'], quote: '不用开火也能吃出野餐感。' },
+      { id: 42, name: '冬瓜虾皮丸子汤', budget: '15-20元', cooker: '燃气灶', taste: '清淡', vibe: '正常救命', emoji: '🍈', ing: ['冬瓜','虾皮','肉末','葱花'], steps: ['冬瓜切片煮透','下肉末团成丸','撒虾皮提鲜','加盐葱花出锅'], quote: '清爽解腻，喝完浑身舒坦。' },
+      { id: 43, name: '韭菜炒鸡蛋', budget: '10元档', cooker: '燃气灶', taste: '咸香', vibe: '正常救命', emoji: '🌿', ing: ['韭菜','鸡蛋','盐','油'], steps: ['韭菜洗净切段','炒嫩鸡蛋盛出','大火炒软韭菜','合炒加盐出锅'], quote: '春季限定香味，下饭神器。' },
+      { id: 44, name: '胡萝卜丝炒肉', budget: '15-20元', cooker: '燃气灶', taste: '咸香', vibe: '正常救命', emoji: '🥕', ing: ['胡萝卜','肉末','蒜末','生抽'], steps: ['胡萝卜擦丝','热油炒香肉末','下胡萝卜炒软','加生抽翻匀'], quote: '补充维生素，眼睛别总盯屏幕。' },
+      { id: 45, name: '丝瓜蛋汤', budget: '10元档', cooker: '燃气灶', taste: '清淡', vibe: '正常救命', emoji: '🥒', ing: ['丝瓜','鸡蛋','姜','盐'], steps: ['丝瓜去皮滚刀切','煎个荷包蛋捣碎','加水煮沸下丝瓜','加盐出锅喝汤'], quote: '清甜鲜美，像刚发过温柔的脾气。' },
+      { id: 46, name: '电饭煲烤红薯', budget: '5元内', cooker: '电饭煲', taste: '香甜', vibe: '极限续命', emoji: '🍠', ing: ['红薯','清水'], steps: ['红薯洗净扎几眼','锅底加两勺水','按煮饭键闷熟','掰开流蜜开吃'], quote: '冬天最便宜的甜蜜幸福。' },
+      { id: 47, name: '花生毛豆拼盘', budget: '10元档', cooker: '燃气灶', taste: '咸香', vibe: '清冰箱混沌', emoji: '🌿', ing: ['毛豆','花生','干辣椒','盐'], steps: ['毛豆剪两头洗净','加水盐辣椒煮','煮15分钟关火','泡半小时更入味'], quote: '追剧消磨待业下午的绝佳拍档。' },
+      { id: 48, name: '酸奶水果燕麦碗', budget: '15-20元', cooker: '免开火', taste: '酸甜', vibe: '米其林发疯派', emoji: '🥛', ing: ['酸奶','香蕉','燕麦','花生'], steps: ['酸奶倒入大碗','摆上香蕉切片','撒燕麦碎花生','拍照发朋友圈'], quote: '吃出一种今天很充实的错觉。' },
+      { id: 49, name: '土豆泥拌老干妈', budget: '5元内', cooker: '微波炉', taste: '香辣', vibe: '清冰箱混沌', emoji: '🥔', ing: ['土豆','老干妈','盐','葱花'], steps: ['土豆切块微波熟','用勺子压成泥','挖一勺老干妈','拌匀直接挖着吃'], quote: '抽象但离谱地好吃。' },
+      { id: 50, name: '凉拌海带丝', budget: '5元内', cooker: '免开火', taste: '酸辣', vibe: '正常救命', emoji: '🌿', ing: ['海带','蒜末','醋','辣椒油'], steps: ['海带丝洗净沥水','加入蒜末和醋','淋香辣红油','拌匀脆爽开吃'], quote: '补碘又开胃，五块钱买一大盆。' },
+      // 新增 5 道微波炉菜谱
+      { id: 51, name: '微波炉燕麦蛋饼', budget: '5元内', cooker: '微波炉', taste: '咸香', vibe: '极限续命', emoji: '🥚', ing: ['鸡蛋','燕麦','牛奶','葱花'], steps: ['蛋液拌燕麦牛奶','撒点盐和葱花','微波高火2分半','脱模切块开吃'], quote: '三分钟搞定，不用刷炒锅。' },
+      { id: 52, name: '微波炉蒜香西兰花', budget: '10元档', cooker: '微波炉', taste: '蒜香', vibe: '正常救命', emoji: '🥦', ing: ['西兰花','蒜末','生抽','油'], steps: ['西兰花掰小朵','加一勺水盖膜','微波高火3分钟','淋蒜末生抽香油'], quote: '翠绿爽脆，减脂省钱两不误。' },
+      { id: 53, name: '微波炉手撕鸡拌饭', budget: '15-20元', cooker: '微波炉', taste: '香辣', vibe: '正常救命', emoji: '🍗', ing: ['鸡胸肉','热米饭','辣椒油','黄瓜'], steps: ['鸡胸肉微波熟透','手撕成细条','码在米饭黄瓜上','淋辣椒油生抽拌'], quote: '懒人版口水鸡盖饭。' },
+      { id: 54, name: '微波炉麻辣烫平替', budget: '10元档', cooker: '微波炉', taste: '麻辣', vibe: '清冰箱混沌', emoji: '🍲', ing: ['青菜','金针菇','火腿肠','老干妈'], steps: ['食材洗净放深碗','加半碗热水调料','微波高火4分钟','拌入老干妈开喝'], quote: '省下 25 块外卖配送费。' },
+      { id: 55, name: '微波炉葱油拌面', budget: '5元内', cooker: '微波炉', taste: '咸香', vibe: '正常救命', emoji: '🍜', ing: ['挂面','葱花','生抽','油'], steps: ['葱花油微波1分钟','泡软面条加沸水','微波高火3分钟','沥水拌葱油生抽'], quote: '全流程不用开明火的神技。' },
+      // 新增 5 道免开火菜谱
+      { id: 56, name: '免开火皮蛋豆腐', budget: '10元档', cooker: '免开火', taste: '咸香', vibe: '正常救命', emoji: '🥚', ing: ['皮蛋','嫩豆腐','生抽','香油'], steps: ['豆腐划块摆盘','皮蛋切瓣围一圈','淋生抽醋和香油','撒点葱花开吃'], quote: '夏天下饭天花板，一滴油不沾。' },
+      { id: 57, name: '免开火火腿芝士卷', budget: '10元档', cooker: '免开火', taste: '奶香', vibe: '米其林发疯派', emoji: '🌭', ing: ['吐司','火腿肠','芝士','沙拉酱'], steps: ['吐司压扁去边','铺芝士和火腿肠','挤沙拉酱卷紧','切小段假装寿司'], quote: '一口一个，追剧根本停不下来。' },
+      { id: 58, name: '免开火榨菜肉松拌饭', budget: '5元内', cooker: '免开火', taste: '咸香', vibe: '极限续命', emoji: '🍚', ing: ['热米饭','榨菜','肉松','香油'], steps: ['热米饭盛进大碗','铺榨菜和肉松','滴两滴香油','拌匀狂炫三大口'], quote: '朴实无华的碳水快乐炸弹。' },
+      { id: 59, name: '免开火酸甜拌番茄', budget: '5元内', cooker: '免开火', taste: '酸甜', vibe: '极限续命', emoji: '🍅', ing: ['番茄','糖','清水'], steps: ['番茄洗净切薄片','均匀撒上一层白糖','放进冰箱冷藏5分','连冰凉汁水喝光'], quote: '小时候夏天的味道，便宜又治愈。' },
+      { id: 60, name: '免开火手撕面包蘸酸奶', budget: '10元档', cooker: '免开火', taste: '香甜', vibe: '清冰箱混沌', emoji: '🍞', ing: ['吐司','酸奶','香蕉'], steps: ['吐司撕成小块','香蕉切片摆旁边','倒一小碗浓稠酸奶','边撕边蘸着吃'], quote: '懒到极致就是自由。' }
+    ];
 
-      const fallbackHTML = `
-        <div class="p-title-mini">「 ${dish.name} 」流程图占位</div>
-        <div class="p-circles">
-          ${dish.items.slice(0, 6).map(it => `
-            <div class="p-circle-item">
-              <div class="p-circle">${dish.emoji}</div>
-              <span>${it}</span>
+    const PATCHES = [
+      '💡 营养补丁：顺手吃个苹果或橘子，补充维C不垮脸。',
+      '💡 营养补丁：记得喝够 500ml 温开水，别拿饮料续命。',
+      '💡 营养补丁：如果家里有剩蛋，多煎一个补充蛋白质。',
+      '💡 省钱心法：吃完马上洗碗，心情会莫名轻松一点。',
+      '💡 生存提醒：再省钱也别饿着肚子睡觉，早点休息。'
+    ];
+
+    let soundEnabled = true;
+    let audioCtx = null;
+    function getCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function beep(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + dur);
+      } catch (e) {}
+    }
+    function playTick() {
+      const mode = Math.floor(Math.random() * 3);
+      if (mode === 0) beep(520 + Math.random()*120, 0.04, 'triangle', 0.07);
+      else if (mode === 1) beep(360 + Math.random()*220, 0.045, 'square', 0.04);
+      else beep(700 + Math.random()*150, 0.05, 'sine', 0.06);
+    }
+    function playWin(vibe) {
+      if (vibe.includes('米其林')) {
+        beep(523, 0.1, 'triangle', 0.09, 0);
+        beep(659, 0.1, 'triangle', 0.09, 0.09);
+        beep(784, 0.18, 'triangle', 0.1, 0.18);
+      } else if (vibe.includes('混沌')) {
+        beep(392, 0.1, 'sawtooth', 0.05, 0);
+        beep(311, 0.12, 'sawtooth', 0.05, 0.08);
+        beep(523, 0.2, 'triangle', 0.08, 0.18);
+      } else {
+        beep(587, 0.09, 'sine', 0.09, 0);
+        beep(880, 0.2, 'sine', 0.1, 0.09);
+      }
+    }
+
+    let selBudget = 'all';
+    let selCooker = 'all';
+    const STORAGE_KEY = 'broke_meal_history_v3';
+    function loadHistory() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+    }
+    function saveHistory(arr) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr.slice(-15))); } catch {}
+    }
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function renderDish(dish) {
+      const area = document.getElementById('resultArea');
+      const imgPath = `images/dish_${pad(dish.id)}.jpg`;
+      const patch = PATCHES[Math.floor(Math.random() * PATCHES.length)];
+      area.innerHTML = `
+        <article class="card">
+          <div class="card-top">
+            <h2 class="dish-title">${dish.name}</h2>
+            <span class="stamp">${dish.vibe}</span>
+          </div>
+          <div class="tags">
+            <span class="tag">💰 ${dish.budget}</span>
+            <span class="tag white">🍳 ${dish.cooker}</span>
+            <span class="tag white">🌶️ ${dish.taste}</span>
+            <span class="tag white">${dish.vibe}</span>
+          </div>
+          <div class="flow-box">
+            <p class="flow-title">「${dish.name}」流程图</p>
+            <div class="ingredients">
+              ${dish.ing.map(i => `
+                <div class="ing-item">
+                  <div class="ing-icon">${getIngIcon(i)}</div>
+                  <div class="ing-name">${i}</div>
+                </div>
+              `).join('')}
             </div>
-          `).join("")}
-        </div>
-        <div class="p-steps">
-          ${dish.steps.slice(0, 4).map((st, idx) => `
-            <div class="p-step"><span class="s-num">${idx + 1}</span>${st}</div>
-          `).join("")}
-        </div>
-        <div class="p-finish">
-          <span class="big-emoji">${dish.emoji}</span>
-          <div class="quip">${dish.quip}</div>
-          <div class="img-hint">后期放入 ${imgPath} 可自动替换为高清图</div>
-        </div>
+            <div class="steps">
+              ${dish.steps.map((s, idx) => `
+                <div class="step"><span class="step-num">${idx + 1}</span><span>${s}</span></div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="result-box">
+            <img class="result-img" src="${imgPath}" alt="${dish.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <div class="result-emoji" style="display:none;">${dish.emoji}</div>
+            <p class="result-quote">${dish.quote}</p>
+            <p class="result-tip">后期放入 ${imgPath} 可自动替换为高清图</p>
+          </div>
+          <div class="patch">${patch}</div>
+        </article>
       `;
-
-      wrap.innerHTML = fallbackHTML;
-
-      // 静默探测是否存在对应图片，存在则自动无缝替换
-      const testImg = new Image();
-      testImg.className = "real-img";
-      testImg.alt = dish.name;
-      testImg.onload = () => {
-        wrap.style.padding = "0";
-        wrap.innerHTML = "";
-        wrap.appendChild(testImg);
-      };
-      testImg.onerror = () => {
-        wrap.style.padding = "14px 12px";
-      };
-      testImg.src = imgPath;
+      const h = loadHistory();
+      document.getElementById('historyInfo').textContent = `已记录最近 ${h.length} 次抽奖结果（仅存本地浏览器，可随时重置）`;
     }
 
-    function renderCard(dish) {
-      document.getElementById("emptyState").style.display = "none";
-      const card = document.getElementById("resultCard");
-      card.classList.remove("show");
-      void card.offsetWidth; // 触发重新播放弹入动画
-
-      document.getElementById("cardTitle").textContent = dish.name;
-
-      const stampMap = {
-        "正常": "正常救命",
-        "混沌": "清冰箱混沌派",
-        "米其林": "米其林发疯派"
-      };
-      document.getElementById("cardStamp").textContent = stampMap[dish.style] || dish.style;
-
-      const budgetText = dish.budget === 5 ? "5元内" : dish.budget === 10 ? "10元内" : "15-20元";
-      const toolText = dish.tool === "电/火" ? "小电锅/燃气" : dish.tool === "电" ? "小电锅/免火" : "燃气灶";
-      const styleClass = dish.style === "混沌" ? "style-chaos" : dish.style === "米其林" ? "style-michelin" : "style-normal";
-
-      document.getElementById("cardTags").innerHTML = `
-        <span class="tag budget">💰 ${budgetText}</span>
-        <span class="tag tool">🍳 ${toolText}</span>
-        <span class="tag flavor">${dish.flavor === "清淡" ? "🌿 清淡" : "🌶️ 重口味"}</span>
-        <span class="tag ${styleClass}">${stampMap[dish.style]}</span>
-        ${dish.hasProtein ? '<span class="tag">🥩 含蛋白</span>' : ''}
-      `;
-
-      renderVisual(dish);
-
-      // 底部简洁文字提示
-      const sBox = document.getElementById("seasoningTip");
-      sBox.innerHTML = `<span class="tip-title">🧂 调料提示：</span>默认家里常备油盐酱醋。${pick(SEASONING_QUIPS)}`;
-
-      const patchList = NUTRITION_PATCHES[dish.need] || NUTRITION_PATCHES.vitc;
-      const nBox = document.getElementById("nutritionTip");
-      nBox.innerHTML = `<span class="tip-title">💊 今日营养补丁：</span>${pick(patchList)}`;
-
-      card.classList.add("show");
-    }
-
-    // 绑定筛选按钮
-    document.querySelectorAll(".filter-row").forEach(row => {
-      const group = row.dataset.group;
-      row.querySelectorAll(".chip").forEach(btn => {
-        btn.addEventListener("click", () => {
-          row.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-          btn.classList.add("active");
-          state[group] = btn.dataset.val;
-          updateStatus();
-        });
+    function bindChips(containerId, cb) {
+      const box = document.getElementById(containerId);
+      box.addEventListener('click', (e) => {
+        if (!e.target.classList.contains('chip')) return;
+        box.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        cb(e.target.dataset.val);
       });
+    }
+    bindChips('budgetChips', v => selBudget = v);
+    bindChips('cookerChips', v => selCooker = v);
+
+    document.getElementById('soundToggle').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? '🔊 音效开' : '🔇 音效关';
+      if (soundEnabled) beep(660, 0.08, 'sine', 0.08);
     });
 
-    // 抽奖按钮（带轻量滚动效果）
-    document.getElementById("drawBtn").addEventListener("click", () => {
-      const pool = getFilteredPool();
-      if (pool.length === 0) {
-        alert("这个筛选条件下暂时没有菜谱，换个条件试试吧！");
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('resultArea').innerHTML = `
+        <div class="empty-card">
+          <div class="empty-icon">🍽️</div>
+          <p class="empty-title">手气已重置</p>
+          <p class="empty-desc">所有 60 道菜重新回到满血概率，<br>点上方黄色按钮重新开抽！</p>
+        </div>
+      `;
+      document.getElementById('historyInfo').textContent = '';
+      beep(440, 0.08, 'triangle', 0.06);
+    });
+
+    let spinning = false;
+    document.getElementById('drawBtn').addEventListener('click', () => {
+      if (spinning) return;
+      const pool = DISHES.filter(d =>
+        (selBudget === 'all' || d.budget === selBudget) &&
+        (selCooker === 'all' || d.cooker === selCooker)
+      );
+      if (!pool.length) {
+        alert('当前筛选条件下没有菜谱，换个预算或厨具试试！');
         return;
       }
-
-      const btn = document.getElementById("drawBtn");
-      btn.disabled = true;
-      let ticks = 0;
+      spinning = true;
+      const history = loadHistory();
+      let count = 0;
       const timer = setInterval(() => {
-        const temp = pick(pool);
-        btn.textContent = `🎲 ${temp.emoji} 正在摇号…`;
-        ticks++;
-        if (ticks >= 7) {
+        const tmp = pool[Math.floor(Math.random() * pool.length)];
+        renderDish(tmp);
+        playTick();
+        count++;
+        if (count >= 8) {
           clearInterval(timer);
-          const finalDish = weightedDraw(pool);
-          if (!state.drawnIds.includes(finalDish.id)) {
-            state.drawnIds.push(finalDish.id);
-          }
-          state.vegStreak = finalDish.hasProtein ? 0 : state.vegStreak + 1;
-          saveState();
-          renderCard(finalDish);
-          btn.textContent = "🎲 再抽一顿试试手气";
-          btn.disabled = false;
+          const fresh = pool.filter(d => !history.slice(-5).includes(d.id));
+          const finalPool = fresh.length ? fresh : pool;
+          const winner = finalPool[Math.floor(Math.random() * finalPool.length)];
+          history.push(winner.id);
+          saveHistory(history);
+          renderDish(winner);
+          playWin(winner.vibe);
+          spinning = false;
         }
-      }, 70);
+      }, 90);
     });
-
-    // 重置按钮
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      state.drawnIds = [];
-      state.vegStreak = 0;
-      saveState();
-      document.getElementById("resultCard").classList.remove("show");
-      document.getElementById("emptyState").style.display = "block";
-      document.getElementById("drawBtn").textContent = "🎲 抽一顿今天吃啥";
-    });
-
-    updateStatus();
   </script>
 </body>
 </html>
